@@ -1,0 +1,46 @@
+# Firmware build output
+stm32g431_uhf_tag/build/
+*.elf
+*.map
+*.o
+*.d
+*.jlink
+
+# STM32CubeIDE / Eclipse workspace files (the build uses build.sh, not the IDE)
+.metadata/
+Debug/
+Release/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# KiCad: backups, locks, caches, local settings, fabrication output
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.lck
+~*.lck
+\#auto_saved_files\#
+_autosave-*
+*.bak
+production/
+
+# Captures and logs from bench sessions
+*.log
+sniff_*.txt
+flashlog*.txt
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Leftovers from replacing a file that was open (Git Bash / MSYS)
+.msys*

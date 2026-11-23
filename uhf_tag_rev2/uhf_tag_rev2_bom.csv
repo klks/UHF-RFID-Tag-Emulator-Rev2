@@ -1,0 +1,37 @@
+Ref,Qty,Value,Package,Part,On hand / to buy,LCSC,Note
+J4,1,SMA_Edge,SMA edge,SMA edge-mount jack for 1.6 mm PCB,as rev1,,"same footprint as J4 of rev1 (SparkFun SMA_Edge_6.3mm), copied into the project library"
+"Lm1, Lm2",2,0R,0805,"0R 0805 (or L/C, tune)",on hand,,
+Cm1,1,100nH,0805,100nH 0805,on hand,,DC return / ESD path for the RF input and the switch (~j575 ohm at 915 MHz); input match shunt position
+C1,1,8pF,0805,8pF NP0 0805 (tuned on the bench; was 100pF),on hand,,DC block on the switch common port; with C_rf1 it series-tunes the switch path
+U1,1,AS179-92LF,SOT-363,AS179-92LF,on hand,C83422,pin wiring identical to the rev1 PCB
+C_rf1,1,12pF,0805,12pF NP0 0805 (tuned on the bench; was 100pF),on hand,,"RF short of the ""reflect"" state; with C1 (8 pF, 4.8 pF in series) it cancels the switch path inductance - 100 pF gave a third of the depth"
+Ropen1,1,DNP,0805,,not fitted,,optional load on the idle throw: a capacitor only (or R in series with C) - a plain resistor shorts the port DC bias
+"Rv1, Rv2, Ramp1, Ragc1",4,0R,0805,0R 0805,on hand,,
+U2,1,SN74LVC2G04DBV,SOT-23-6,SN74LVC2G04DBVR,on hand,,"gate 2: MOD -> /MOD, gate 1: /MOD -> buffered MOD"
+"R2, Rb1",2,100k,0805,100k 0805,to buy,,
+"Rmod1, R3, Rdet1",3,1k,0805,1k 0805,on hand,,
+"C3, C4, C8",3,100nF,0805,100nF 0805,on hand,,
+Cd1,1,12pF,0805,12pF NP0 0805 (tune 8-25pF),on hand,,"detector match, shunt: steps 50 ohm down to the ~1.5 ohm of the diode pair (DNP for a zero-bias diode)"
+Cc1,1,8pF,0805,8pF NP0 0805 (tuned on the bench; was 22pF),on hand,,"detector match, series: DC block and tunes out the stray inductance, about 8 nH on the first board (100 pF for a zero-bias diode)"
+Ld1,1,0R,0805,0R 0805 (or 3.3-8.2nH; 33nH for a zero-bias diode),on hand,,"detector match, series inductance if the tracks alone are too short"
+"D1, D2, D4",3,BAT54S,SOT-23,BAT54S (KL4),on hand,,
+"Cb1, C2",2,24pF,0805,24pF NP0 0805 (tuned on the bench; was 100pF),on hand,,
+"R1, R8",2,4.7k,0805,4.7k 0805,on hand,,
+U3,1,TLV9061IDBV,SOT-23-5,TLV9061IDBVR,to buy,C398358,"10 MHz RRIO op amp, pins 1 OUT, 2 V-, 3 IN+, 4 IN-, 5 V+ (the LMV321 on hand has a different pinout)"
+R4,1,100k,0805,100k 0805 (was 39k),on hand,,"gain = 1 + R4/R5 = 11 (39k = gain 4.9; changed on the bench 2026-11-22)"
+"R5, R10, R6, R9",4,10k,0805,10k 0805,on hand,,
+C5,1,2pF,0805,2pF NP0 0805,on hand,,"compensates the op amp input capacitance against R4 || R5 (less overshoot on DET_IN edges); with R4 100k about 0.6 pF would do, 2 pF slows the edges to about 0.6 us (fine)"
+R7,1,100R,0805,100R 0805,on hand,,AGC peak detector feed (DET_OUT = AMP_OUT through Ramp1); 100R keeps the op amp linear on a carrier step. Remove R7 to disable the AGC
+D3,1,1N4148W,SOD-123,1N4148W,on hand,,peak detector (pin 1 = cathode)
+"C6, C7",2,1uF,0805,1uF X7R 0805,on hand,,
+Q1,1,MMBT3904,SOT-23,MMBT3904,on hand,,"AGC shunt on DET_RAW (remove R7 to disable the whole AGC, including its load on DET_OUT)"
+Lv1,1,100nH,0805,100nH 0805 (or 0R / bead),on hand,,RF choke in the supply wire
+J1,1,CORE_L,2.54 mm socket,1x20 2.54 mm female socket,to buy,,"core board left row (its J3): 1 5V, 2 3V3, 3 GND, PB12-PB15, 8 PA8, 9 PA9, 10 PA10, PA11, PA12, PA15, PB3-PB9"
+J2,1,CORE_R,2.54 mm socket,1x20 2.54 mm female socket,to buy,,"core board right row (its J2): 1 3V3, 2 VDDA, 3 VREF+, 4 GND, PB11, PB10, PB2-PB0, PA7-PA2, 16 PA1, PA0, PC15-PC13"
+J5,1,UART,2.54 mm THT,2.54 mm 1x3 header,as rev1 (headers),,"console: 1 GND, 2 PA9 (USART1 TX of the MCU), 3 PA10 (USART1 RX)"
+U4,1,W25Q64JVSS,SOIC-8_5.3x5.3mm_P1.27mm,"W25Q64JVSSIQ (8 MB) or W25Q128JVSIQ (16 MB), 208 mil",on hand,,"SPI NOR flash for logging; SPI1: PA4 CS, PA5 SCK, PA6 MISO, PA7 MOSI; WP and HOLD pulled high (R6); fed from the core 3V3 before Lv1"
+TP2,1,DET_OUT,TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded,"beaded wire test loop, 1.5 mm hole",to buy,,
+"TP3, TP6, TP7",3,GND,TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded,"beaded wire test loop, 1.5 mm hole",to buy,,
+TP4,1,AGC,TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded,"beaded wire test loop, 1.5 mm hole",to buy,,
+TP5,1,MOD,TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded,"beaded wire test loop, 1.5 mm hole",to buy,,
+TP8,1,DET_IN,TestPoint_Loop_D2.54mm_Drill1.5mm_Beaded,"beaded wire test loop, 1.5 mm hole",to buy,,MCU side of Rdet1 (what PA1 sees)

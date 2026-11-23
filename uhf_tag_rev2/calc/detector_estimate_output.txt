@@ -1,0 +1,49 @@
+rev1 fit: coupling loss reader -> tag antenna port, tag lying on the reader antenna
+  best-fit coupling loss 12.8 dB (Is 0.1 uA, Cj 8 pF assumed)
+  reader  0 dBm -> P_av  -12.8 dBm: Vj 0.027 V, DET_IN 0.002 V =    3 counts  (measured: None)
+  reader 15 dBm -> P_av   +2.2 dBm: Vj 0.150 V, DET_IN 0.083 V =  103 counts  (measured: -)
+  reader 21 dBm -> P_av   +8.2 dBm: Vj 0.299 V, DET_IN 0.297 V =  369 counts  (measured: 408)
+  reader 25 dBm -> P_av  +12.2 dBm: Vj 0.473 V, DET_IN 0.597 V =  740 counts  (measured: 668)
+  reader 26 dBm -> P_av  +13.2 dBm: Vj 0.531 V, DET_IN 0.700 V =  869 counts  (measured: -)
+  reader 30 dBm -> P_av  +17.2 dBm: Vj 0.841 V, DET_IN 1.276 V = 1584 counts  (measured: -)
+
+rev2 estimate (detector matched with Ld1, no AGC action, amp gain 4.9):
+  P_av dBm   Vj pk    DET_RAW      DET_IN (amp)   counts   reader dBm at the fitted coupling loss
+    -40     0.014 V      2.9 mV      14.0 mV       17    -27.2
+    -35     0.025 V      8.9 mV      43.4 mV       54    -22.2
+    -30     0.046 V     26.5 mV     130.0 mV      161    -17.2
+    -27     0.066 V     49.2 mV     241.2 mV      299    -14.2
+    -25     0.084 V     72.5 mV     355.4 mV      441    -12.2
+    -22     0.120 V    124.6 mV     610.5 mV      758     -9.2
+    -20     0.152 V    174.3 mV     854.1 mV     1060     -7.2
+    -18     0.193 V    239.8 mV    1175.0 mV     1458     -5.2
+    -15     0.274 V    377.2 mV    1848.5 mV     2294     -2.2
+    -12     0.388 V    579.6 mV    2839.8 mV     3524     +0.8
+    -10     0.489 V    763.6 mV    3250.0 mV     4033     +2.8
+     -5     0.870 V   1479.8 mV    3250.0 mV     4033     +7.8
+     +0     1.546 V   2784.5 mV    3250.0 mV     4033    +12.8
+     +5     2.746 V   5136.9 mV    3250.0 mV     4033    +17.8
+    +10     4.877 V   9352.9 mV    3250.0 mV     4033    +22.8
+    +15     8.666 V  16882.7 mV    3250.0 mV     4033    +27.8
+
+rev2 with the AGC (Q1, static law, hFE 100 assumed): carrier level and a PIE low at 10 % / 20 % amplitude
+  P_av dBm   DET_RAW     DET_IN    counts   Q1 current   low(-20 dB)/peak  low(-14 dB)/peak   reader dBm
+    -25       72.5 mV    355.4 mV    441      0.000 mA        1.3 %            4.9 %         -12.2
+    -20      174.3 mV    854.1 mV   1060      0.000 mA        1.6 %            6.4 %          -7.2
+    -15      245.9 mV   1205.1 mV   1495      0.023 mA        0.0 %            0.1 %          -2.2
+    -10      249.8 mV   1224.1 mV   1519      0.110 mA        0.0 %            0.2 %          +2.8
+     -5      257.4 mV   1261.5 mV   1565      0.279 mA        0.1 %            0.5 %          +7.8
+     +0      271.4 mV   1329.8 mV   1650      0.590 mA        0.4 %            1.1 %         +12.8
+     +5      296.4 mV   1452.4 mV   1802      1.147 mA        0.8 %            2.1 %         +17.8
+    +10      341.0 mV   1670.9 mV   2073      2.141 mA        1.6 %            3.5 %         +22.8
+    +15      420.1 mV   2058.7 mV   2555      3.903 mA        2.5 %            5.4 %         +27.8
+    +18      494.5 mV   2423.1 mV   3007      5.560 mA        3.2 %            6.7 %         +30.8
+  200 counts reached at P_av = -29.0 dBm (with amp) -> reader -16.2 dBm at the fitted coupling
+  200 counts reached at P_av = -20.5 dBm (amp bypassed) -> reader -7.7 dBm at the fitted coupling
+  rev1 model: 200 counts at P_av = 5.1 dBm -> reader 17.9 dBm
+
+small-signal step-up Vj / Voc(source):  rev1 0.184   rev2 2.51
+rev2 small-signal diode-pair impedance at 915 MHz: 26.1 -208.3j ohm; Ld1 reactance +190j
+rev2 detector input impedance (small signal) 30.8 -20.3j ohm, |S11| 0.34 (-9.5 dB)
+   at 902 MHz: 31.2 -26.0j ohm, |S11| -8.5 dB
+   at 928 MHz: 30.5 -14.7j ohm, |S11| -10.5 dB

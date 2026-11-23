@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "uhf_pcb_antenna")(type "KiCad")(uri "${KIPRJMOD}/uhf_pcb_antenna.kicad_sym")(options "")(descr "uhf_pcb_antenna project symbols"))
+)

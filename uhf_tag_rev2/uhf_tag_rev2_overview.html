@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}svg text{dominant-baseline:auto}</style>
+<title>UHF Tag Emulator Overview</title>
+<style>
+/* Layout: one wide signal-flow figure (antenna -> detector -> microcontroller, with the reply path below), then block notes. */
+:root {
+  --bg: #f6f7f5; --fg: #1e2522; --muted: #5c6862; --line: #c9d0cb; --panel: #ffffff;
+  --rf: #b5541c; --video: #2f6f8f; --ctl: #5b4fa3; --pwr: #6d7a73;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141917; --fg: #e3e8e5; --muted: #9aa69f; --line: #34403a; --panel: #1b221f;
+  --rf: #e08a52; --video: #6cb3d6; --ctl: #a99ef0; --pwr: #8f9c95; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141917; --fg: #e3e8e5; --muted: #9aa69f; --line: #34403a; --panel: #1b221f;
+  --rf: #e08a52; --video: #6cb3d6; --ctl: #a99ef0; --pwr: #8f9c95; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 1.6rem; font-weight: 600; margin: 0 0 4px; text-wrap: balance; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0 0 20px; max-width: 72ch; }
+figure { margin: 0 0 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+.scroll { overflow-x: auto; }
+svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--fg); font-family: var(--sans); }
+figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 10px; max-width: 90ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.blk { min-width: 0; border-top: 3px solid var(--line); padding-top: 10px; }
+.blk h2 { font-size: 0.95rem; font-weight: 600; margin: 0 0 4px; }
+.blk p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.blk.rf { border-top-color: var(--rf); } .blk.video { border-top-color: var(--video); } .blk.ctl { border-top-color: var(--ctl); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>UHF Tag Emulator Overview</h1>
+  <p class="sub">How the board behaves like a passive UHF RFID tag: it listens to a reader's radio signal, turns it into
+  something a microcontroller can read, and answers by changing how much of the reader's signal its antenna reflects.</p>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1100 540" role="img" aria-label="Block diagram: the antenna connector feeds a matching network and a shared RF node; from there an envelope detector and an amplifier pass the reader's commands to the microcontroller, with automatic gain control around the amplifier; a modulator switch on the same RF node, driven by the microcontroller, sends the replies. The microcontroller board also has log memory, a serial port and USB, and powers the front end.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
+        </marker>
+      </defs>
+
+      <!-- RF receive path -->
+      <g fill="none" stroke-width="3" stroke="var(--rf)">
+        <line x1="120" y1="130" x2="150" y2="130"/>
+        <line x1="280" y1="130" x2="350" y2="130"/>
+        <line x1="480" y1="130" x2="510" y2="130"/>
+        <line x1="315" y1="130" x2="315" y2="300" marker-end="url(#ar)"/>
+      </g>
+      <circle cx="315" cy="130" r="5" fill="var(--rf)"/>
+      <text x="315" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--rf)">RF node</text>
+
+      <rect x="20" y="100" width="100" height="60" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="70" y="126" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Antenna</text>
+      <text x="70" y="144" text-anchor="middle" font-size="11" fill="var(--muted)">connector</text>
+
+      <rect x="150" y="100" width="130" height="60" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="215" y="126" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Matching</text>
+      <text x="215" y="144" text-anchor="middle" font-size="11" fill="var(--muted)">antenna to board</text>
+
+      <rect x="350" y="100" width="130" height="60" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="415" y="126" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Matching</text>
+      <text x="415" y="144" text-anchor="middle" font-size="11" fill="var(--muted)">to the detector</text>
+
+      <rect x="510" y="95" width="140" height="70" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="580" y="122" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Envelope detector</text>
+      <text x="580" y="140" text-anchor="middle" font-size="11" fill="var(--muted)">radio → signal level</text>
+
+      <rect x="510" y="205" width="140" height="50" rx="4" fill="var(--panel)" stroke="currentColor" stroke-dasharray="4 3"/>
+      <text x="580" y="227" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Bias</text>
+      <text x="580" y="243" text-anchor="middle" font-size="11" fill="var(--muted)">sensitivity, speed</text>
+      <line x1="580" y1="205" x2="580" y2="167" stroke="var(--video)" stroke-width="2" marker-end="url(#ar)"/>
+
+      <line x1="650" y1="130" x2="700" y2="130" stroke="var(--video)" stroke-width="2.5"/>
+      <circle cx="675" cy="130" r="4" fill="var(--video)"/>
+
+      <path d="M700,88 L700,172 L792,130 z" fill="var(--panel)" stroke="currentColor"/>
+      <text x="745" y="190" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Amplifier</text>
+
+      <line x1="792" y1="130" x2="880" y2="130" stroke="var(--video)" stroke-width="2.5"/>
+      <circle cx="830" cy="130" r="4" fill="var(--video)"/>
+      <polyline points="880,130 905,130 905,330" fill="none" stroke="var(--video)" stroke-width="2.5" marker-end="url(#ar)"/>
+      <text x="913" y="225" font-size="11" fill="var(--muted)">reader's commands</text>
+      <text x="913" y="240" font-size="11" fill="var(--muted)">+ carrier level</text>
+
+      <rect x="700" y="225" width="160" height="56" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="780" y="249" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Gain control</text>
+      <text x="780" y="266" text-anchor="middle" font-size="11" fill="var(--muted)">tames strong signals</text>
+      <line x1="830" y1="134" x2="830" y2="223" stroke="var(--video)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+      <polyline points="700,253 675,253 675,136" fill="none" stroke="var(--video)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+
+      <!-- reply path -->
+      <rect x="250" y="300" width="130" height="62" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="315" y="325" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Modulator</text>
+      <text x="315" y="343" text-anchor="middle" font-size="11" fill="var(--muted)">RF switch</text>
+      <text x="240" y="322" text-anchor="end" font-size="11" fill="currentColor">short: reflect</text>
+      <text x="240" y="344" text-anchor="end" font-size="11" fill="var(--muted)">open: absorb</text>
+      <line x1="560" y1="331" x2="382" y2="331" stroke="var(--ctl)" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="470" y="322" text-anchor="middle" font-size="11" fill="var(--muted)">reply bits</text>
+
+      <!-- microcontroller board -->
+      <rect x="560" y="310" width="380" height="200" rx="6" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="580" y="338" font-size="13" font-weight="600" fill="currentColor">Microcontroller board</text>
+      <g font-size="12" fill="currentColor">
+        <text x="580" y="368">Decodes the reader's commands</text>
+        <text x="580" y="390">Runs the tag protocol (Gen2 or ISO 18000-6B)</text>
+        <text x="580" y="412">Times and sends the reply bits</text>
+        <text x="580" y="434">Keeps the tag's memory and settings</text>
+        <text x="580" y="456">Mode button and status light</text>
+      </g>
+      <text x="580" y="490" font-size="11" fill="var(--muted)">powered over USB</text>
+
+      <rect x="970" y="320" width="110" height="56" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="1025" y="343" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Log memory</text>
+      <text x="1025" y="360" text-anchor="middle" font-size="11" fill="var(--muted)">events, updates</text>
+      <line x1="940" y1="348" x2="968" y2="348" stroke="var(--ctl)" stroke-width="2" marker-end="url(#ar)"/>
+
+      <rect x="970" y="392" width="110" height="44" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="1025" y="419" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Serial port</text>
+      <line x1="940" y1="414" x2="968" y2="414" stroke="var(--ctl)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+
+      <rect x="970" y="452" width="110" height="50" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="1025" y="473" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">USB</text>
+      <text x="1025" y="489" text-anchor="middle" font-size="11" fill="var(--muted)">PC tools</text>
+      <line x1="940" y1="477" x2="968" y2="477" stroke="var(--ctl)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+
+      <polyline points="600,310 600,285 580,285 580,257" fill="none" stroke="var(--pwr)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+      <text x="606" y="300" font-size="11" fill="var(--muted)">filtered supply</text>
+
+      <g font-size="11" fill="var(--muted)">
+        <line x1="20" y1="500" x2="48" y2="500" stroke="var(--rf)" stroke-width="3"/><text x="54" y="504">radio signal</text>
+        <line x1="150" y1="500" x2="178" y2="500" stroke="var(--video)" stroke-width="2.5"/><text x="184" y="504">detected signal</text>
+        <line x1="300" y1="500" x2="328" y2="500" stroke="var(--ctl)" stroke-width="2"/><text x="334" y="504">digital</text>
+        <line x1="20" y1="522" x2="48" y2="522" stroke="var(--pwr)" stroke-width="2" stroke-dasharray="6 4"/><text x="54" y="526">supply</text>
+        <line x1="150" y1="522" x2="178" y2="522" stroke="var(--video)" stroke-width="2" stroke-dasharray="5 3"/><text x="184" y="526">gain feedback</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Listening runs along the top: the reader's radio signal comes in through the antenna, the detector turns it
+    into a varying level, and the amplifier brings that up to where the microcontroller can read the reader's commands.
+    Replying uses the path below the RF node: the microcontroller switches the antenna between shorted and open, and the
+    reader sees the changing reflection as the tag's answer. There is no transmitter on the board.</figcaption>
+  </figure>
+
+  <div class="grid">
+    <div class="blk rf"><h2>Antenna and matching</h2>
+      <p>An external antenna plugs in. Matching networks pass as much of the reader's energy as possible to the detector.</p></div>
+    <div class="blk video"><h2>Detection</h2>
+      <p>A diode detector turns the radio signal into its envelope, the reader's on-off pattern. A small bias current makes it
+      more sensitive and faster.</p></div>
+    <div class="blk video"><h2>Amplifier and gain control</h2>
+      <p>The amplifier scales the detected signal for the microcontroller. Gain control holds it within range when the reader
+      is very close or very strong.</p></div>
+    <div class="blk rf"><h2>Replying by reflection</h2>
+      <p>Like a real passive tag, the board answers without transmitting. It switches its antenna load, and the reader decodes
+      the change in what bounces back.</p></div>
+    <div class="blk ctl"><h2>Microcontroller</h2>
+      <p>Decodes commands, runs the tag protocol, stores the tag's memory, and logs what readers do. It speaks EPC Gen2 or
+      ISO 18000-6B, chosen with a button or from the apps.</p></div>
+    <div class="blk ctl"><h2>Connections</h2>
+      <p>USB powers the board and connects the PC tools. A serial port and a log memory help with testing and
+      firmware updates.</p></div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Ref,Qty,Value,Package,Part,On hand / to buy,Note
+J1,1,SMA_Edge,SMA edge,SMA edge-mount jack for 1.6 mm PCB,as uhf_tag_rev2 J4 (not in the inventory file),same footprint as J4 of uhf_tag_rev2 (SparkFun SMA_Edge_6.3mm)
+C1,1,DNP,0805,,not fitted (tuning parts: on hand),"pi match, shunt at the connector. Not fitted. Fit an NP0 capacitor 2-12 pF or an inductor 6.8-33 nH if the VNA asks for it"
+L1,1,0R,0805,"0R 0805 (or 3.3-15 nH / 3-25 pF NP0, tune)",on hand,"pi match, series. 0R link by default"
+C2,1,DNP,0805,,not fitted (tuning parts: on hand),"pi match, shunt on the antenna side. Not fitted. Fit an NP0 capacitor 2-12 pF or an inductor 6.8-33 nH if the VNA asks for it"
+-,1,PCB,100.0 x 64.5 mm,"2-layer FR-4 1.6 mm, 1 oz, HASL or ENIG",to order,uhf_pcb_antenna.kicad_pcb
+-,1,SMA cable or adapter,,"SMA male - SMA male, 50 ohm, short (<= 150 mm) or a male-male barrel",check stock,to the SMA of uhf_tag_rev2 (J4)
+H1-H4,4,M3 nylon screw + spacer,,"nylon, not metal",optional,only if the board is mounted

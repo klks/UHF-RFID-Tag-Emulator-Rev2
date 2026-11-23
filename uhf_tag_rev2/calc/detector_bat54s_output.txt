@@ -1,0 +1,50 @@
+BAT54S with mirror bias, Rb1 100k, R1 4.7k:
+  D2 current 21.4 uA, DET_A 242 mV, D1 current 9.2 uA (Vf 100 mV, video resistance 2.79 k per diode)
+  baseline: DET_RAW 43.2 mV, DET_IN 211 mV = 262 counts
+  supply 3.3 V - 5 %: baseline 253 counts
+  supply 3.3 V + 5 %: baseline 271 counts
+  pair impedance at 915 MHz (small signal): 1.34 -7.91j ohm
+
+match from on-hand 0805 NP0 values; stray series inductance (tracks + SOT-23 + 0805 parts) assumed:
+  stray 3 nH: best Cd1 22 pF, Cc1 100 pF -> 200 counts above baseline at -8.5 dBm   (untuned: Cd1 DNP, Cc1 100 pF: -0.7 dBm)
+        next: Cd1 20 pF, Cc1 100 pF -> -8.5 dBm
+        next: Cd1 24 pF, Cc1 100 pF -> -8.2 dBm
+  stray 5 nH: best Cd1 12 pF, Cc1 24 pF -> 200 counts above baseline at -8.2 dBm   (untuned: Cd1 DNP, Cc1 100 pF: -0.2 dBm)
+        next: Cd1 12 pF, Cc1 22 pF -> -8.2 dBm
+        next: Cd1 12 pF, Cc1 25 pF -> -8.2 dBm
+  stray 8 nH: best Cd1 10 pF, Cc1 8 pF -> 200 counts above baseline at -7.4 dBm   (untuned: Cd1 DNP, Cc1 100 pF: +1.0 dBm)
+        next: Cd1 12 pF, Cc1 8 pF -> -7.0 dBm
+        next: Cd1 8 pF, Cc1 8 pF -> -6.5 dBm
+  junction voltage / open-circuit source voltage, tuned (5 nH case): 0.35   (rev1 0.18, SMS7630 + 33 nH 2.5)
+
+200 counts above baseline (amplifier gain 4.9), all estimates:
+  SMS7630-005LF, no bias (Cb1 0R, Rb1/D2/D4 out, R1 39k, Ld1 33 nH, Cc1 100 pF, C2 22 pF): -29.0 dBm
+  BAT54S, mirror bias, tuned match                                                      : -8.2 dBm  (21 dB less sensitive)
+  BAT54S, same match, no bias (DET_A grounded), R1 4.7k                                 : -2.2 dBm
+  BAT54S, same match, no bias (DET_A grounded), R1 39k                                  : -6.1 dBm
+  BAT54S, same match, 220k from 3V3 straight to DET_A (series bias, the wrong circuit)  : +12.7 dBm
+  rev1 as built (detector_estimate.py)                                                  : +5.1 dBm
+  BAT54S mirror bias at  0 C: baseline 252 counts, 200 counts above it at -8.6 dBm
+  BAT54S mirror bias at 50 C: baseline 269 counts, 200 counts above it at -7.9 dBm
+
+BAT54S, mirror bias, tuned (5 nH case), AGC with R8 4.7k, hFE 100:
+  P_av    reader(FM-5XX)  DET_RAW  DET_IN  counts  above base  Q1 mA  low-20dB  low-14dB |  AGC removed: DET_RAW  DET_IN  counts
+  -25.0      -12.2         44 mV   216 mV    268        5     0.00     1.0 %     4.0 % |                44 mV   216 mV    268
+  -20.0       -7.2         46 mV   225 mV    279       17     0.00     1.0 %     4.1 % |                46 mV   225 mV    279
+  -15.0       -2.2         51 mV   252 mV    313       51     0.00     1.1 %     4.3 % |                51 mV   252 mV    313
+  -12.8       +0.0         56 mV   277 mV    343       81     0.00     1.1 %     4.4 % |                56 mV   277 mV    343
+  -10.0       +2.8         66 mV   326 mV    404      142     0.00     1.2 %     4.8 % |                66 mV   326 mV    404
+   -5.0       +7.8        100 mV   488 mV    605      343     0.00     1.6 %     6.1 % |               100 mV   488 mV    605
+   +0.0      +12.8        143 mV   701 mV    870      607     0.00     2.8 %    10.3 % |               143 mV   701 mV    870
+   +2.2      +15.0        154 mV   755 mV    937      675     0.00     4.1 %    14.7 % |               154 mV   755 mV    937
+   +5.0      +17.8        211 mV  1035 mV   1284     1022     0.00     5.0 %    16.8 % |               211 mV  1035 mV   1284
+   +8.2      +21.0        250 mV  1223 mV   1518     1255     0.49   -20.6 %   -20.5 % |               435 mV  2132 mV   2645
+  +12.7      +25.5        300 mV  1470 mV   1824     1562     5.75   -16.5 %   -16.4 % |              1038 mV  3250 mV   4033
+  +15.0      +27.8        345 mV  1689 mV   2095     1833    10.40   -14.0 %   -13.9 % |              1518 mV  3250 mV   4033
+  +18.0      +30.8        531 mV  2603 mV   3230     2967    17.71    -8.6 %    -7.9 % |              2392 mV  3250 mV   4033
+  (lows: level during a PIE low as a percentage of the carrier level, both above the baseline, AGC holding)
+
+AGC removed: highest P_av at which a PIE low still falls below 40 % of the (possibly clipped) peak:
+  low 14 dB below the carrier: up to +20 dBm available (reader +33 dBm in the FM-5XX placement)
+  low 20 dB below the carrier: up to +25 dBm available (reader +38 dBm in the FM-5XX placement)
+AGC removed at +18 dBm available: DET_RAW 2.39 V, diode DC current 0.51 mA, junction RF voltage 1.58 V peak (BAT54S: 30 V, 200 mA)

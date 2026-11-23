@@ -1,0 +1,109 @@
+# Tag console transcript, firmware 1795407636 (2026-11-23), rev2 board, no reader active.
+# ">>> line" = what was sent; below it everything the tag sent until the next command (CR LF -> LF).
+# Event lines start with @<ms since boot>. Made for the Android app test fixtures.
+>>> v 1
+OK v 1
+
+>>> d
+MEM RES 1234 5678 1337 1338
+MEM EPC C886 2C00 E200 3412 CAFE BABE 1337
+MEM TID E280 3813 2000 8A85 1AE6 1337
+MEM USER 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000
+LOCK 00000
+FLAGS killed=0 force=0 msb0=0 tidlen=6 userlen=32 persist=1 s1ms=2000 s23ms=3000 sectimeout=0 t2tpri=32 porms=3 dlyus=500 floor=50 flags=AAAA verbose=1 unsaved=0 saves=0
+VENDOR nxpcfg=0000 psf=0 readprotect=0 qt=0000 eas_code=690AEC7CD215D8F9
+BOARD build=rev2 flash=EF4018 flashkb=16384 match=1 idle=579 gain=11 fw=1795407636 proto=gen2
+DUMP END
+
+>>> B d
+B6MEM 0000 E0 04 13 37 CA FE BA BE 00 00 00 02 FF FF FF FF FF FF 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0020 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0040 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0060 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0080 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 00A0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 00C0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 57 5F 4F 4B
+B6LOCK FF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6STATE state=0 count=0 desb=0 write_ok=0 lockable=none frames=0 badcrc=0 coding=0 unknown=0 tx=0 lag_us=0 listen=0 por_ms=50 unsaved=0 saves=0
+B6 END
+
+>>> B t
+6B RECEIVER PASS 152 passed, 0 failed
+6B COMMANDS PASS 43 passed, 0 failed
+
+>>> M 6b
+@24250 MODE 6b (console)
+OK M 6b
+@24253 6B store saved (page 61 slot 2)
+
+>>> d
+MEM RES 1234 5678 1337 1338
+MEM EPC C886 2C00 E200 3412 CAFE BABE 1337
+MEM TID E280 3813 2000 8A85 1AE6 1337
+MEM USER 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000
+LOCK 00000
+FLAGS killed=0 force=0 msb0=0 tidlen=6 userlen=32 persist=1 s1ms=2000 s23ms=3000 sectimeout=0 t2tpri=32 porms=3 dlyus=500 floor=50 flags=AAAA verbose=1 unsaved=0 saves=0
+VENDOR nxpcfg=0000 psf=0 readprotect=0 qt=0000 eas_code=690AEC7CD215D8F9
+BOARD build=rev2 flash=EF4018 flashkb=16384 match=1 idle=579 gain=11 fw=1795407636 proto=6b
+DUMP END
+
+>>> B w 20 A1B2C3D4
+OK B w 20 A1B2C3D4
+@26858 6B store saved (page 61 slot 3)
+
+>>> B l 30 1
+OK B l 30 1
+@28417 6B store saved (page 60 slot 0)
+
+>>> save
+OK save
+
+>>> B d
+B6MEM 0000 E0 04 13 37 CA FE BA BE 00 00 00 02 FF FF FF FF FF FF 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0020 A1 B2 C3 D4 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0040 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0060 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0080 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 00A0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 00C0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 57 5F 4F 4B
+B6LOCK FF 00 00 00 00 00 80 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6STATE state=0 count=0 desb=0 write_ok=0 lockable=none frames=152 badcrc=0 coding=0 unknown=0 tx=0 lag_us=0 listen=0 por_ms=50 unsaved=0 saves=3
+B6 END
+
+>>> B r
+OK B r
+@32068 6B store saved (page 60 slot 1)
+
+>>> M 6b listen
+OK M 6b listen
+
+>>> B d
+B6MEM 0000 E0 04 13 37 CA FE BA BE 00 00 00 02 FF FF FF FF FF FF 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0020 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0040 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0060 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 0080 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 00A0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6MEM 00C0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 57 5F 4F 4B
+B6LOCK FF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+B6STATE state=0 count=0 desb=0 write_ok=0 lockable=none frames=152 badcrc=0 coding=0 unknown=0 tx=0 lag_us=0 listen=1 por_ms=50 unsaved=0 saves=4
+B6 END
+
+>>> M gen2
+@35708 MODE gen2 (console)
+OK M gen2
+@35712 6B store saved (page 60 slot 2)
+
+>>> d
+MEM RES 1234 5678 1337 1338
+MEM EPC C886 2C00 E200 3412 CAFE BABE 1337
+MEM TID E280 3813 2000 8A85 1AE6 1337
+MEM USER 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000
+LOCK 00000
+FLAGS killed=0 force=0 msb0=0 tidlen=6 userlen=32 persist=1 s1ms=2000 s23ms=3000 sectimeout=0 t2tpri=32 porms=3 dlyus=500 floor=50 flags=AAAA verbose=1 unsaved=0 saves=0
+VENDOR nxpcfg=0000 psf=0 readprotect=0 qt=0000 eas_code=690AEC7CD215D8F9
+BOARD build=rev2 flash=EF4018 flashkb=16384 match=1 idle=579 gain=11 fw=1795407636 proto=gen2
+DUMP END
+
+>>> ?
+d dump | r factory reset | w B A HHHH.. | l DDDDD | k 0/1 | f 0/1 | h 0/1 | v 0-2 log detail | x clear | x KIND ACTION [param count pct] | z TIDwords USERwords [RESwords 4-12 [EPCwords 0-31: EPC memory after the PC, 0 = PC length]] | p 0/1 [S1ms S23ms] | y ms security timeout | e CFG QT PSF RP | E HHHHHHHH HHHHHHHH EAS alarm code | o T2tpri | c ms carrier-loss = power loss | j us delayed-reply time | g N carrier floor (counts above idle) | a arm edge trace | a d dump it now | t self-test | s stats | save | L dump flash log (last 64 KB; L a all, L k N last N KB, L i chip info; SPI flash only) | L c clear it | L 0/1 flash log off/on | L v 0-2 flash log detail | L t N test lines | U i firmware/slots | U b/w/e firmware upload (tools/fwupdate.py) | U r reset | U p roll back | U d ST USB DFU | M gen2/6b protocol | B t 6B receiver self-test

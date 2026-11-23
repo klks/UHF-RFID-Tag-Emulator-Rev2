@@ -1,0 +1,30 @@
+NEC-2 (PyNEC) wire model, FREE SPACE. Strip width 8.0 mm -> wire radius 2.00 mm.
+
+Validation, straight dipole at 915 MHz:
+  thin wire (radius 0.05 mm), L = 0.50 lambda: Z = 80.6 +45.8j ohm   (sinusoidal-current textbook value 73.1 + j42.5)
+  radius 2.0 mm, L = 0.50 lambda: Z =  101.1  +45.9j ohm
+  radius 2.0 mm, L = 0.47 lambda: Z =   79.6  +11.6j ohm
+  radius 2.0 mm, L = 0.45 lambda: Z =   68.0  -10.6j ohm
+
+Bent dipole alone: span 96 mm, strip 8 mm, drooped ends 24.5 mm
+  free-space resonance 1010.3 MHz, R = 53.1 ohm
+  segment length 6 mm: resonance 1012.9 MHz, R 52.9 ohm
+  segment length 4 mm: resonance 1010.3 MHz, R 53.1 ohm
+  segment length 3 mm: resonance 1008.3 MHz, R 53.3 ohm
+
+Droop length -> free-space resonance (trimming sensitivity):
+  droop 14.5 mm:  1161.6 MHz, R 62.0 ohm
+  droop 16.5 mm:  1126.7 MHz, R 60.0 ohm
+  droop 18.5 mm:  1096.9 MHz, R 58.3 ohm
+  droop 20.5 mm:  1065.5 MHz, R 56.5 ohm
+  droop 22.5 mm:  1038.6 MHz, R 54.9 ohm
+  droop 24.5 mm:  1010.3 MHz, R 53.1 ohm
+  droop 26.5 mm:   985.8 MHz, R 51.6 ohm
+  droop 28.5 mm:   960.3 MHz, R 49.9 ohm
+  droop 30.5 mm:   937.9 MHz, R 48.5 ohm
+  droop 32.5 mm:   914.7 MHz, R 46.9 ohm
+  mean slope -13.7 MHz per mm (both ends changed together)
+
+Maximum directivity at 1010 MHz (lossless): 1.83 dBi
+
+saved nec_results.json

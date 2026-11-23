@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}svg text{dominant-baseline:auto}</style>
+<title>Rev2 Tag Front End</title>
+<style>
+/* Layout: one wide signal-flow figure (left to right, RF -> video -> MCU), then a grid of block notes. */
+:root {
+  --bg: #f6f7f5; --fg: #1e2522; --muted: #5c6862; --line: #c9d0cb; --panel: #ffffff;
+  --rf: #b5541c;      /* RF path: copper */
+  --video: #2f6f8f;   /* baseband / analog */
+  --ctl: #5b4fa3;     /* digital control */
+  --pwr: #6d7a73;     /* supply */
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141917; --fg: #e3e8e5; --muted: #9aa69f; --line: #34403a; --panel: #1b221f;
+  --rf: #e08a52; --video: #6cb3d6; --ctl: #a99ef0; --pwr: #8f9c95; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141917; --fg: #e3e8e5; --muted: #9aa69f; --line: #34403a; --panel: #1b221f;
+  --rf: #e08a52; --video: #6cb3d6; --ctl: #a99ef0; --pwr: #8f9c95; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 1.6rem; font-weight: 600; margin: 0 0 4px; text-wrap: balance; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+.sub code, td code, p code { font-family: var(--mono); font-size: 0.9em; }
+figure { margin: 0 0 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+.scroll { overflow-x: auto; }
+svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--fg); font-family: var(--sans); }
+figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 10px; max-width: 90ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 26px; height: 0; border-top: 3px solid; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.blk { min-width: 0; border-top: 3px solid var(--line); padding-top: 10px; }
+.blk h2 { font-size: 0.95rem; font-weight: 600; margin: 0 0 4px; }
+.blk p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.blk .v { font-family: var(--mono); font-size: 0.82rem; color: var(--fg); display: block; margin-top: 6px; }
+.blk.rf { border-top-color: var(--rf); } .blk.video { border-top-color: var(--video); }
+.blk.ctl { border-top-color: var(--ctl); } .blk.pwr { border-top-color: var(--pwr); }
+.src { color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>Rev2 Tag Front End</h1>
+  <p class="sub">The <code>uhf_tag_rev2</code> carrier board: an SMA input feeds a biased Schottky detector and a ×11 video
+  amplifier into the STM32G431 core board, which answers readers by shorting the RF node through a GaAs switch.
+  Values as fitted on the bench (match tuned on a VNA, amplifier gain 11).</p>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1100 560" role="img" aria-label="Rev2 block diagram: the SMA feeds an input match and the RF node; from the RF node a matched BAT54S detector and a TLV9061 amplifier drive PA1 of the core board, an AGC loop shunts the detector output at high power, and an AS179 switch driven from PA8 shorts the RF node to backscatter. The core board also drives the SPI log flash, a UART header and the USB console, and powers the front end through Lv1.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
+        </marker>
+      </defs>
+
+      <!-- ===== RF receive path (y = 130) ===== -->
+      <g fill="none" stroke-width="3" stroke="var(--rf)">
+        <line x1="110" y1="130" x2="140" y2="130"/>
+        <line x1="260" y1="130" x2="340" y2="130"/>
+        <line x1="460" y1="130" x2="490" y2="130"/>
+        <line x1="300" y1="130" x2="300" y2="300" marker-end="url(#ar)"/>
+      </g>
+      <circle cx="300" cy="130" r="5" fill="var(--rf)"/>
+      <text x="300" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--rf)">RFNODE</text>
+
+      <!-- J4 SMA -->
+      <rect x="20" y="100" width="90" height="60" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="65" y="126" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">J4 SMA</text>
+      <text x="65" y="144" text-anchor="middle" font-size="11" fill="var(--muted)">50 Ω antenna</text>
+
+      <!-- input match -->
+      <rect x="140" y="100" width="120" height="60" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="200" y="124" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Input match</text>
+      <text x="200" y="142" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--muted)">Lm1 0R · Lm2 0R</text>
+      <text x="200" y="155" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--muted)">Cm1 100 nH shunt</text>
+      <text x="125" y="185" text-anchor="middle" font-size="11" fill="var(--muted)">GCPW 1.5 mm</text>
+
+      <!-- detector match -->
+      <rect x="340" y="100" width="120" height="60" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="400" y="124" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Detector match</text>
+      <text x="400" y="142" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--muted)">Cd1 12 pF shunt</text>
+      <text x="400" y="155" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--muted)">Cc1 8 pF series</text>
+
+      <!-- detector -->
+      <rect x="490" y="95" width="140" height="70" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="560" y="119" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Detector D1</text>
+      <text x="560" y="137" text-anchor="middle" font-size="11" fill="var(--muted)">BAT54S doubler</text>
+      <text x="560" y="152" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--muted)">R1 4.7k · C2 24 pF</text>
+
+      <!-- bias -->
+      <rect x="490" y="205" width="140" height="56" rx="4" fill="var(--panel)" stroke="currentColor" stroke-dasharray="4 3"/>
+      <text x="560" y="228" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Bias</text>
+      <text x="560" y="246" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--muted)">D2 pair · Rb1 100k · D4</text>
+      <line x1="560" y1="205" x2="560" y2="167" stroke="var(--video)" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="566" y="190" font-size="11" fill="var(--muted)">DET_A 242 mV, 9 µA</text>
+
+      <!-- DET_RAW -> amp -->
+      <line x1="630" y1="130" x2="690" y2="130" stroke="var(--video)" stroke-width="2.5"/>
+      <circle cx="660" cy="130" r="4" fill="var(--video)"/>
+      <text x="660" y="112" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--video)">DET_RAW</text>
+
+      <!-- amplifier -->
+      <path d="M690,88 L690,172 L782,130 z" fill="var(--panel)" stroke="currentColor"/>
+      <text x="718" y="126" font-size="12" font-weight="600" fill="currentColor">U3</text>
+      <text x="718" y="141" font-size="11" fill="var(--muted)">×11</text>
+      <text x="736" y="190" text-anchor="middle" font-size="11" fill="var(--muted)">TLV9061 · R4 100k</text>
+
+      <!-- DET_OUT -> PA1 -->
+      <line x1="782" y1="130" x2="870" y2="130" stroke="var(--video)" stroke-width="2.5"/>
+      <circle cx="820" cy="130" r="4" fill="var(--video)"/>
+      <text x="820" y="112" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--video)">DET_OUT</text>
+      <polyline points="870,130 900,130 900,330" fill="none" stroke="var(--video)" stroke-width="2.5" marker-end="url(#ar)"/>
+      <text x="908" y="225" font-size="11" fill="var(--muted)">Rdet1 1k</text>
+      <text x="908" y="240" font-size="11" fill="var(--muted)">DET_IN → PA1</text>
+
+      <!-- AGC loop -->
+      <rect x="690" y="225" width="160" height="58" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="770" y="248" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">AGC</text>
+      <text x="770" y="266" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--muted)">D3+C6 peak · R8 · Q1</text>
+      <line x1="820" y1="134" x2="820" y2="223" stroke="var(--video)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+      <text x="826" y="205" font-size="11" fill="var(--muted)">R7 100R</text>
+      <polyline points="690,254 660,254 660,136" fill="none" stroke="var(--video)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+      <text x="654" y="296" text-anchor="end" font-size="11" fill="var(--muted)">Q1 shunts DET_RAW</text>
+      <text x="654" y="310" text-anchor="end" font-size="11" fill="var(--muted)">above ≈ +8 dBm</text>
+
+      <!-- ===== backscatter ===== -->
+      <text x="308" y="220" font-size="11" font-family="var(--mono)" fill="var(--rf)">C1 8 pF</text>
+      <rect x="240" y="300" width="120" height="62" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="300" y="324" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">U1 AS179</text>
+      <text x="300" y="342" text-anchor="middle" font-size="11" fill="var(--muted)">GaAs SPDT switch</text>
+      <line x1="240" y1="318" x2="200" y2="318" stroke="var(--rf)" stroke-width="2"/>
+      <text x="194" y="314" text-anchor="end" font-size="11" fill="currentColor">C_rf1 12 pF → GND</text>
+      <text x="194" y="327" text-anchor="end" font-size="11" fill="var(--muted)">MOD low: short (reflect)</text>
+      <line x1="240" y1="348" x2="200" y2="348" stroke="var(--rf)" stroke-width="2" stroke-dasharray="2 3"/>
+      <text x="194" y="352" text-anchor="end" font-size="11" fill="var(--muted)">MOD high: open (absorb)</text>
+
+      <rect x="240" y="410" width="120" height="44" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="300" y="428" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">U2 inverters</text>
+      <text x="300" y="444" text-anchor="middle" font-size="11" fill="var(--muted)">MOD → /MOD → MOD</text>
+      <line x1="300" y1="410" x2="300" y2="364" stroke="var(--ctl)" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="306" y="392" font-size="11" fill="var(--muted)">V1 / V2</text>
+      <line x1="560" y1="432" x2="362" y2="432" stroke="var(--ctl)" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="460" y="424" text-anchor="middle" font-size="11" fill="var(--muted)">PA8 MOD · Rmod1 1k</text>
+      <text x="460" y="450" text-anchor="middle" font-size="11" fill="var(--muted)">TIM1 + DMA level stream</text>
+
+      <!-- ===== core board ===== -->
+      <rect x="560" y="330" width="370" height="200" rx="6" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="580" y="356" font-size="13" font-weight="600" fill="currentColor">DevEBox STM32G431C core board</text>
+      <text x="580" y="373" font-size="11" fill="var(--muted)">plugs into sockets J1 / J2 · 170 MHz</text>
+      <g font-size="11" font-family="var(--mono)" fill="currentColor">
+        <text x="580" y="402">PA1  ADC1 level + COMP1 → TIM2 edges</text>
+        <text x="580" y="420">PA8  backscatter output</text>
+        <text x="580" y="438">PA4-7  SPI1</text>
+        <text x="580" y="456">PA9/10  USART1</text>
+        <text x="580" y="474">PA11/12  USB CDC console</text>
+        <text x="580" y="492">PA0 button · PC13 LED</text>
+      </g>
+      <text x="580" y="516" font-size="11" fill="var(--muted)">3V3 regulator from USB 5 V</text>
+
+      <!-- flash, UART, USB -->
+      <rect x="960" y="340" width="120" height="60" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="1020" y="362" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">U4 W25Q128</text>
+      <text x="1020" y="378" text-anchor="middle" font-size="11" fill="var(--muted)">event log +</text>
+      <text x="1020" y="391" text-anchor="middle" font-size="11" fill="var(--muted)">update slots</text>
+      <line x1="930" y1="370" x2="958" y2="370" stroke="var(--ctl)" stroke-width="2" marker-end="url(#ar)"/>
+
+      <rect x="960" y="420" width="120" height="44" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="1020" y="439" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">J5 UART</text>
+      <text x="1020" y="455" text-anchor="middle" font-size="11" fill="var(--muted)">GND · TX · RX</text>
+      <line x1="930" y1="442" x2="958" y2="442" stroke="var(--ctl)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+
+      <rect x="960" y="480" width="120" height="44" rx="4" fill="var(--panel)" stroke="currentColor"/>
+      <text x="1020" y="499" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">USB</text>
+      <text x="1020" y="515" text-anchor="middle" font-size="11" fill="var(--muted)">PC tools</text>
+      <line x1="930" y1="502" x2="958" y2="502" stroke="var(--ctl)" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+
+      <!-- power -->
+      <polyline points="600,330 600,300 560,300 560,263" fill="none" stroke="var(--pwr)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+      <text x="604" y="320" font-size="11" fill="var(--muted)">3V3 → Lv1 100 nH → P3V3</text>
+
+      <!-- legend inside drawing -->
+      <g font-size="11" fill="var(--muted)">
+        <line x1="20" y1="520" x2="48" y2="520" stroke="var(--rf)" stroke-width="3"/><text x="54" y="524">RF 860-960 MHz</text>
+        <line x1="160" y1="520" x2="188" y2="520" stroke="var(--video)" stroke-width="2.5"/><text x="194" y="524">detected baseband</text>
+        <line x1="320" y1="520" x2="348" y2="520" stroke="var(--ctl)" stroke-width="2"/><text x="354" y="524">digital</text>
+        <line x1="420" y1="520" x2="448" y2="520" stroke="var(--pwr)" stroke-width="2" stroke-dasharray="6 4"/><text x="454" y="524">supply</text>
+        <line x1="20" y1="542" x2="48" y2="542" stroke="var(--video)" stroke-width="2" stroke-dasharray="5 3"/><text x="54" y="546">AGC feedback</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Receive runs left to right along the top: the reader's carrier enters at the SMA, is rectified by D1 and
+    amplified ×11 into PA1, where the ADC measures the carrier level and the comparator turns the reader's dips into
+    timed edges. To answer, the MCU toggles PA8 and the switch below RFNODE alternates between shorting the node through
+    C_rf1 and leaving it open, changing what the antenna reflects. The AGC closes a loop around the amplifier only at high
+    power.</figcaption>
+  </figure>
+
+  <div class="grid">
+    <div class="blk rf"><h2>RF input and match</h2>
+      <p>Edge SMA for an external 50 Ω antenna on a grounded coplanar line. Cm1 is also the DC and ESD return of the RF nets.
+      The detector match steps 50 Ω down to the diode's ~2 Ω; tuned on the VNA.</p>
+      <span class="v">Lm1/Lm2 0R · Cm1 100 nH · Cd1 12 pF · Cc1 8 pF · Ld1 0R</span></div>
+    <div class="blk video"><h2>Detector and bias</h2>
+      <p>BAT54S voltage doubler, forward biased from a matching diode pair so its video resistance drops from ~128 k to
+      ~2.8 k per diode: about 2 dB more sensitivity and a 10× faster edge than unbiased.</p>
+      <span class="v">D1/D2/D4 BAT54S · Rb1 100k · R1 4.7k · Cb1 = C2 = 24 pF</span></div>
+    <div class="blk video"><h2>Video amplifier</h2>
+      <p>Non-inverting TLV9061, gain 1 + R4/R5. Built at ×4.9, changed to ×11 on the bench; idle level now ~580 ADC counts.</p>
+      <span class="v">U3 TLV9061 · R4 100k (was 39k) · C5 2 pF · ~0.9 MHz</span></div>
+    <div class="blk video"><h2>AGC</h2>
+      <p>Peak-holds the amplifier output and shunts DET_RAW with Q1, holding DET_IN at 1.2-2.6 V from about +8 to +18 dBm
+      at the SMA. Not needed for protection with the BAT54S; kept against clipping.</p>
+      <span class="v">R7 100R · D3 · C6 1 µF · R8 4.7k · R10 10k · Q1</span></div>
+    <div class="blk rf"><h2>Backscatter switch</h2>
+      <p>AS179 SPDT on RFNODE through C1; one throw goes to ground through C_rf1, the other stays open. Small series
+      capacitors tune out the path inductance: 2.6× the reflection change of the original 100 pF (+8 dB, VNA).</p>
+      <span class="v">U1 AS179-92LF · C1 8 pF · C_rf1 12 pF · U2 inverter pair</span></div>
+    <div class="blk ctl"><h2>Core board and storage</h2>
+      <p>The DevEBox STM32G431C plugs on top. Its 3V3 feeds the front end through Lv1 (≈0.7 mA); the SPI flash runs from the
+      3V3 before Lv1 so its write current stays off the detector supply.</p>
+      <span class="v">J1/J2 1×20 sockets · U4 W25Q128 · J5 UART · Lv1 100 nH · C7 1 µF</span></div>
+  </div>
+
+  <p class="src">Rev2 is a 2-layer, 1.6 mm board with four M3 holes.</p>
+</div>
+</body>
+</html>

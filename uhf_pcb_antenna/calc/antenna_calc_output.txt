@@ -1,0 +1,79 @@
+uhf_pcb_antenna - calculation (gen/params.py + calc/nec_results.json)
+==============================================================================
+
+1. Wavelengths at 915 MHz
+   free space lambda0 = 327.6 mm, lambda0/2 = 163.8 mm
+
+2. Feed line: grounded CPW 1.50 mm wide, 0.25 mm gaps, 1.6 mm FR-4 (same as uhf_tag_rev2)
+   er 4.2: Z0 = 50.8 ohm, eps_eff = 2.70, quarter wave = 49.8 mm
+   er 4.4: Z0 = 49.8 ohm, eps_eff = 2.81, quarter wave = 48.9 mm
+   er 4.6: Z0 = 48.9 ohm, eps_eff = 2.91, quarter wave = 48.0 mm
+   (zero copper thickness, infinite ground; 35 um copper lowers Z0 by 1-2 ohm, the 4 mm ground strips of the leg raise it slightly)
+   open stub on leg B as drawn: 49.0 mm = 90.2 deg at 915 MHz -> series reactance +0.2j ohm
+
+3. Balun slot: two legs 10.0 mm wide, slot 2.0 mm, length 50.0 mm, shorted at the SMA end
+   coplanar strips in air: Z0 = 157 ohm
+   eps_eff bracket: 1.57 (copper on one side of the board only, formula) ... 2.70 ((1 + er) / 2: thick conductors)
+   the legs have copper on both sides joined by vias, so the truth lies between; nominal 2.13
+   eps_eff 1.57 (low): Z0 = 125 ohm, 69 deg at 915 MHz, quarter wave at 1198 MHz, shunt reactance +322j ohm
+   eps_eff 2.13 (nominal): Z0 = 107 ohm, 80 deg at 915 MHz, quarter wave at 1026 MHz, shunt reactance +623j ohm
+   eps_eff 2.70 (high): Z0 =  95 ohm, 90 deg at 915 MHz, quarter wave at  912 MHz, shunt reactance -20045j ohm
+
+4. Radiator: bent ("inverted U") half-wave dipole, strip 8.0 mm, span 96.0 mm, drooped ends 24.5 mm
+   centre-line length of one arm from the symmetry axis: 72.5 mm (0.221 lambda0); both arms 145.0 mm = 0.443 lambda0
+   wire model in free space (NEC-2): resonance 1010.3 MHz, R = 53.1 ohm, directivity 1.83 dBi
+   on FR-4: f = f_free / K_DIEL, K_DIEL = 1.09 (1.04 ... 1.14) -> dipole alone 927 MHz (886 ... 971)
+   trimming: -13.7 MHz per mm in free space = about -12.6 MHz per mm on the board (both ends cut or extended by 1 mm)
+
+5. Expected match at the SMA with the pi network at 0R / not fitted (|S11| does not depend on the 50 ohm line length)
+   K_DIEL  slot eps   best match          |S11| at 866 / 902 / 915 / 928 MHz     band below -10 dB
+   1.04    1.57       939.5 MHz -41.4 dB    -6.2 / -11.7 / -15.4 / -22.1 dB           894 - 993 MHz (99 MHz)
+   1.04    2.13       945.0 MHz -44.5 dB    -5.9 / -10.8 / -13.9 / -18.8 dB           898 - 1002 MHz (104 MHz)
+   1.04    2.70       952.5 MHz -36.2 dB    -5.5 /  -9.8 / -12.4 / -16.1 dB           904 - 1014 MHz (110 MHz)
+   1.09    1.57       900.5 MHz -37.4 dB   -12.2 / -34.9 / -19.9 / -14.8 dB           856 - 952 MHz (96 MHz)
+   1.09    2.13       905.5 MHz -47.2 dB   -11.2 / -32.2 / -24.1 / -16.8 dB           860 - 960 MHz (100 MHz)
+   1.09    2.70       912.0 MHz -61.2 dB   -10.3 / -23.8 / -34.0 / -20.0 dB           865 - 970 MHz (104 MHz)
+   1.14    1.57       864.0 MHz -36.1 dB   -33.9 / -12.1 /  -9.9 /  -8.4 dB           822 - 914 MHz (92 MHz)
+   1.14    2.13       869.0 MHz -39.5 dB   -32.5 / -13.5 / -10.9 /  -9.2 dB           825 - 921 MHz (96 MHz)
+   1.14    2.70       874.5 MHz -40.2 dB   -24.5 / -15.2 / -12.2 / -10.2 dB           830 - 929 MHz (100 MHz)
+   nominal case, impedance at the crossing at 915 MHz: 51.4 +6.2j ohm
+
+6. The same cases after trimming the drooped ends so that the best match is at 915 MHz
+   K_DIEL  slot eps   change of each end      |S11| at 866 / 902 / 915 / 928 MHz     band below -10 dB
+   1.04    1.57       extend 2.1 mm      -9.5 / -21.1 / -38.4 / -21.1 dB           869 - 968 MHz (100 MHz)
+   1.04    2.13       extend 2.5 mm      -9.8 / -21.5 / -50.9 / -21.6 dB           868 - 972 MHz (104 MHz)
+   1.04    2.70       extend 3.1 mm     -10.1 / -21.9 / -54.0 / -22.0 dB           866 - 975 MHz (110 MHz)
+   1.09    1.57       cut 1.3 mm         -9.2 / -20.8 / -38.4 / -20.8 dB           871 - 966 MHz (95 MHz)
+   1.09    2.13       cut 0.8 mm         -9.4 / -21.2 / -50.8 / -21.2 dB           870 - 969 MHz (100 MHz)
+   1.09    2.70       cut 0.2 mm         -9.7 / -21.5 / -53.8 / -21.6 dB           868 - 972 MHz (105 MHz)
+   1.14    1.57       cut 4.6 mm         -8.8 / -20.4 / -38.4 / -20.5 dB           872 - 964 MHz (92 MHz)
+   1.14    2.13       cut 4.1 mm         -9.1 / -20.8 / -50.7 / -20.9 dB           871 - 967 MHz (96 MHz)
+   1.14    2.70       cut 3.6 mm         -9.4 / -21.2 / -53.5 / -21.3 dB           870 - 970 MHz (100 MHz)
+   extension available: 2 pads x 3.4 mm per end; cut marks over 10 mm
+
+7. Pi network (C1 shunt - L1 series - C2 shunt) from the on-hand values, at most two parts fitted,
+   chosen for the worst |S11| over 902-928 MHz. Load = the feed impedance through 45.5 mm of line.
+   case (untrimmed)        C1        L1        C2        worst |S11| 902-928: before -> after
+   K 1.04 slot 1.57        2 pF      0R        47 nH      -12.0 -> -18.1 dB
+   K 1.04 slot 2.13        2 pF      0R        56 nH      -11.1 -> -19.7 dB
+   K 1.04 slot 2.70        2 pF      0R        68 nH      -10.1 -> -19.4 dB
+   K 1.09 slot 1.57        open      0R        47 nH      -15.1 -> -21.3 dB
+   K 1.09 slot 2.13        33 nH     25 pF     open       -17.2 -> -21.6 dB
+   K 1.09 slot 2.70        47 nH     22 pF     open       -20.3 -> -21.6 dB
+   K 1.14 slot 1.57        2 pF      8.2 nH    open        -8.7 -> -22.1 dB
+   K 1.14 slot 2.13        open      0R        15 nH       -9.5 -> -21.0 dB
+   K 1.14 slot 2.70        2 pF      6.8 nH    open       -10.5 -> -22.2 dB
+   Illustration only: on the real board the values come from the VNA reading
+
+8. Pessimistic cases: feed resistance higher than the model (legs / slot interacting with the bent dipole).
+   Wire-pair trials of the legs in NEC gave 1.2 to 1.7 times the resistance of the dipole alone; not settled, so both are shown.
+   Nominal K_DIEL and slot, ends trimmed for the best match at 915 MHz, dipole resistance multiplied by the factor:
+   factor  R at 915    |S11| 902 / 915 / 928, 0R     band below -10 dB        best on-hand pi C1 / L1 / C2      worst 902-928 after
+   x 1.0    50.3 ohm   -21.2 / -50.8 / -21.2 dB      870 - 969 MHz (100)      open   / 0R     / open            -21.5 dB   (at the pads: 50 -0j ohm)
+   x 1.3    64.0 ohm   -16.6 / -18.1 / -16.7 dB      869 - 969 MHz (100)      15 nH  / 8 pF   / open            -22.9 dB   (at the pads: 39 -1j ohm)
+   x 1.7    81.1 ohm   -12.0 / -12.4 / -12.0 dB      879 - 956 MHz (76)       12 nH  / 8 pF   / open            -25.2 dB   (at the pads: 31 -1j ohm)
+
+9. Gain estimate
+   directivity of the bent dipole (wire model, lossless): 1.8 dBi (a straight half-wave dipole: 2.15 dBi)
+   feed line 58 mm of CPW on FR-4: about 0.2 dB; radiator on FR-4 (dielectric + copper): 0.2-0.5 dB assumed
+   expected realised gain: about +1 dBi (range 0 ... +1.5 dBi), linear polarisation along the long side of the board
